@@ -1,4 +1,5 @@
-# Local VS Code MCP configuration
+# Local MCP configurations
+/.mcp.json
 /.vscode/mcp.json
 
 # Local configuration and credentials

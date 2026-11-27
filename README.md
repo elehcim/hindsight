@@ -47,11 +47,6 @@ After token expiration or revocation, update the login and run
 `sh start.sh --force-recreate`. The health check tests the API and database,
 not the LLM login.
 
-Git ignores the local `.vscode/mcp.json`, `.env`, `.env.*` (except
-`.env.example`), `*.env`, `.envrc`, `secrets/`, common private-key formats,
-and `backups/`. Keep only examples, never credentials, in shared templates.
-`.gitignore` cannot prevent secrets in tracked files or force-added files:
-review the contents before committing or publishing.
 
 ## LLM processing and costs
 
@@ -121,22 +116,25 @@ point the project at `http://127.0.0.1:8888/mcp/project-a/`.
 
 For this workspace:
 
-1. If `.vscode/mcp.json` does not exist, copy the
-   [MCP template](.vscode/mcp.example.json):
+1. If `.mcp.json` does not exist at the workspace root, copy the
+   [MCP template](.mcp.example.json):
 
    ```sh
-   cp .vscode/mcp.example.json .vscode/mcp.json
+   cp .mcp.example.json .mcp.json
    ```
 
    If it already exists, merge the `hindsight` server entry manually instead
    of overwriting existing servers.
 2. Replace `your-project-bank-id` in the local MCP URL with a stable, unique ID.
-   The template is shared; `.vscode/mcp.json` remains local and is ignored by
-   Git.
-3. Use Copilot in **Agent** mode in VS Code, run **MCP: List Servers**, start
-   `hindsight`, and authorize its tools. The editor must approve the MCP
-   configuration. The workspace also provides
+   The template is shared; `.mcp.json` remains local and is ignored by Git.
+3. Use the Copilot harness in VS Code, open **Chat: Open Customizations** and
+   select **MCP Servers** to manage `hindsight`. Approve the server and tools
+   when prompted, then verify a tool call. The workspace also provides
    [memory instructions](.github/copilot-instructions.md).
+
+The root `.mcp.json` uses `mcpServers`; the older editor-managed
+`.vscode/mcp.json` uses `servers` and may be forwarded to Copilot. Avoid
+configuring the same server in both locations.
 
 Keep the same bank ID after moving or cloning the project or migrating the VM.
 Changing the ID in the MCP URL selects another bank; it does not move existing
@@ -152,20 +150,23 @@ uvx --from hindsight-copilot==0.1.0 hindsight-copilot init \
   --bank-id project-a
 ```
 
-The command modifies `.vscode/mcp.json` and `.github/copilot-instructions.md`.
-If the existing JSON contains comments, it offers a manual snippet. Review
-the generated instructions: avoid hardcoding a personal bank ID, prohibit
-storing secrets and transcripts, and reserve reflect for explicit requests, as
-in this workspace. To keep the other project's MCP configuration local, ignore
-`/.vscode/mcp.json` in that project's Git repository and, if already tracked,
-remove it from tracking without deleting the local file. Alternatively, merge
-the following entry into `servers` in the project's MCP file:
+The command modifies the editor-managed `.vscode/mcp.json` and
+`.github/copilot-instructions.md`, not the root `.mcp.json`. If the existing
+JSON contains comments, it offers a manual snippet. Review the generated
+instructions: avoid hardcoding a personal bank ID, prohibit storing secrets
+and transcripts, and reserve reflect for explicit requests, as in this
+workspace. To keep configuration local, ignore `/.mcp.json` and, if using the
+editor-managed configuration, `/.vscode/mcp.json` in that project's Git
+repository; if already tracked, remove them from tracking without deleting the
+local files. Alternatively, merge the following entry into `mcpServers` in the
+project's root `.mcp.json`:
 
 ```json
 {
   "hindsight": {
     "type": "http",
-    "url": "http://127.0.0.1:8888/mcp/project-a/"
+    "url": "http://127.0.0.1:8888/mcp/project-a/",
+    "tools": ["*"]
   }
 }
 ```
@@ -174,7 +175,7 @@ After provisioning and connecting, the instructions guide recall and retain;
 **this is not an automatic chat archive**. It does not import past conversations
 or guarantee a save on every turn. Tool availability and instruction adherence
 depend on the client and agent. With Copilot SDK/CLI in VS Code, verify that the
-client imports the workspace MCP servers and actually exposes the tools; the
+client loads the workspace MCP servers and actually exposes the tools; the
 file alone does not guarantee this. For multi-root workspaces, prefer separate
 windows when strictly distinct context is needed.
 
