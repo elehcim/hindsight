@@ -57,6 +57,11 @@ review the contents before committing or publishing.
 
 - Fact extraction uses the official `github-copilot` provider and the exact
   `gpt-6-luna` model, with one concurrent request and limited retries.
+- `HINDSIGHT_API_LLM_OUTPUT_LANGUAGE` defaults to `English`, forcing newly
+  generated facts, observations, and reflect responses into English regardless
+  of the source language. This applies to all banks and does not translate
+  existing memories or enable observation consolidation. Run `sh start.sh`
+  after updating the configuration to recreate the service with this setting.
 - Multilingual embeddings run on CPU using
   `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2`.
 - Local RRF ranking avoids a second neural reranker model.
@@ -255,5 +260,6 @@ the editor.
 
 ## References
 
+- [Output language configuration](https://hindsight.vectorize.io/developer/multilingual#forcing-the-llm-output-language)
 - [Hindsight MCP](https://hindsight.vectorize.io/developer/mcp-server)
 - [Official GitHub Copilot integration](https://github.com/vectorize-io/hindsight/tree/main/hindsight-integrations/github-copilot)
